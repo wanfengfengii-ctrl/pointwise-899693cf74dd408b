@@ -1,0 +1,49 @@
+POST http://127.0.0.1:8765/confirm
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","revision":"R1"}
+
+###
+POST http://127.0.0.1:8765/renders
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","revision":"R1","language":"zh","render_id":"Z1"}
+
+###
+POST http://127.0.0.1:8765/publications
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","revision":"R1","request_id":"P1"}
+
+###
+POST http://127.0.0.1:8765/renders
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","revision":"R1","language":"en","render_id":"E1"}
+
+###
+POST http://127.0.0.1:8765/publications
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","revision":"R1","request_id":"P1"}
+
+###
+POST http://127.0.0.1:8765/open
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","language":"zh"}
+
+###
+GET http://127.0.0.1:8765/renders/E1
+
+###
+GET http://127.0.0.1:8765/publications/P1
+
+###
+POST http://127.0.0.1:8765/close
+Content-Type: application/json
+
+{"exhibit":"wind-tunnel","period":"day-1"}
+
+###
+GET http://127.0.0.1:8765/archive/1

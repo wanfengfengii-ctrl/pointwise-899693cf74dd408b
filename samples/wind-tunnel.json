@@ -1,0 +1,23 @@
+{
+  "exhibit": {
+    "exhibit": "wind-tunnel",
+    "title": "风洞与机翼 | Wind tunnel and wings",
+    "required_segments": ["wind", "air"]
+  },
+  "draft": {
+    "revision": "R1",
+    "items": [
+      {
+        "name": "wind",
+        "zh": "风洞利用气流观察机翼模型表面的压力变化和涡流\n旧翼型",
+        "en": "Old wing\nA steady stream reveals pressure changes around the model wing."
+      },
+      {"name": "divider", "zh": " ", "en": ""},
+      {"name": "air", "zh": "气流通过观察段。", "en": "Air passes the test section."}
+    ]
+  },
+  "periods": [
+    {"period": "day-1", "start_offset": 0, "end_offset": 100},
+    {"period": "day-2", "start_offset": 100, "end_offset": 200}
+  ]
+}
