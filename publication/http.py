@@ -48,6 +48,7 @@ class ServiceHooks:
     before_render_commit: Callable[[RenderReceipt], None] | None = None
     after_render_commit: Callable[[RenderReceipt], None] | None = None
     after_first_archive_page: Callable[[int], None] | None = None
+    station_url: str | None = None
 
 
 def _wall_time():
@@ -116,6 +117,9 @@ class ExhibitRequestHandler(BaseHTTPRequestHandler):
         except sqlite3.DatabaseError as error:
             self.log_error('database integrity failure: %s', error)
             status, payload = 500, {'error': 'database_error'}
+        except Exception as error:  # noqa: BLE001 - keep the JSON error contract
+            self.log_error('unhandled service failure: %s', error)
+            status, payload = 500, {'error': 'internal_error'}
         body = json.dumps(payload, ensure_ascii=False).encode('utf-8')
         self.send_response(status)
         self.send_header('Content-Type', 'application/json; charset=utf-8')
@@ -176,10 +180,15 @@ class ExhibitRequestHandler(BaseHTTPRequestHandler):
                 db.execute('BEGIN IMMEDIATE')
                 return 200, asdict(save_draft(db, payload['exhibit'], payload['revision'], payload['segments']))
         if self.path == '/confirm':
-            payload = self._body(('exhibit', 'revision'), ('segments',))
+            payload = self._body(('exhibit', 'revision'), ('segments', 'recheck_zh'))
             if 'segments' in payload and not isinstance(payload['segments'], list):
                 raise BusinessError('invalid_segments', 400)
-            return 200, asdict(confirm(db, payload['exhibit'], payload['revision'], payload.get('segments')))
+            recheck_zh = payload.get('recheck_zh', False)
+            if not isinstance(recheck_zh, bool):
+                raise BusinessError('invalid_recheck_flag', 400, field='recheck_zh')
+            return 200, asdict(confirm(
+                db, payload['exhibit'], payload['revision'], payload.get('segments'), recheck_zh,
+            ))
         if self.path == '/renders':
             payload = self._body(('exhibit', 'revision', 'language', 'render_id'))
             receipt = render_page(db, **payload, before_commit=hooks.before_render_commit)
@@ -188,7 +197,9 @@ class ExhibitRequestHandler(BaseHTTPRequestHandler):
             return self._render_result(db, receipt)
         if self.path == '/publications':
             payload = self._body(('exhibit', 'revision', 'request_id'))
-            result = publish_issue(db, **payload, clock=clock)
+            result = publish_issue(
+                db, **payload, clock=clock, station_url=hooks.station_url,
+            )
             return (202 if result.status == 'pending' else 200), asdict(result)
         if self.path == '/open':
             payload = self._body(('exhibit', 'language'))
